@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useRef, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text as RNText, View } from 'react-native';
+import { PanResponder, Platform, Pressable, StyleSheet, Text as RNText, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Polygon, Rect, Text } from 'react-native-svg';
 import {
   type WindState, altPaAngle, altTempAngle, daAngle, fToC, hdg, mod, norm180, scaleAngle, tasPaAngle, tasTempAngle,
@@ -319,6 +319,8 @@ const RoseFace = memo(function RoseFace() {
 });
 
 // --- Dokunma + yakınlaştırma ---
+// Tarayıcı aletin üstünde sayfayı kaydırmasın / yakınlaştırmasın
+const WEB_TOUCH = Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null;
 type Pt = { x: number; y: number; dx: number; dy: number };
 const dist = (t: readonly { pageX: number; pageY: number }[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 /** Tek parmak: aleti kullanır. İki parmak: yakınlaştırır ve gezdirir. */
@@ -367,8 +369,8 @@ function Stage({ size, onStart, onDrag, onTap, children }: {
     },
   }), []);
   return (
-    <View style={{ width: size, height: size, overflow: 'hidden' }}>
-      <View {...pan.panHandlers} style={StyleSheet.absoluteFill}>
+    <View style={[{ width: size, height: size, overflow: 'hidden' }, WEB_TOUCH]}>
+      <View {...pan.panHandlers} testID="stage" style={[StyleSheet.absoluteFill, WEB_TOUCH]}>
         <View style={{ width: size, height: size, pointerEvents: 'none', transform: [{ translateX: v.x }, { translateY: v.y }, { scale: v.z }] }}>
           {children}
         </View>

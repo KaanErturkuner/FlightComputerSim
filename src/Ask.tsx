@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, type ScrollViewInstance, Text, TextInput, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
 import { type History, ask, errorText } from './claude';
+import { KEY_NOTE, getKey, removeKey, setKey as storeKey } from './keyStore';
 import { C } from './theme';
 import { Btn, T } from './ui';
 
-const KEY = 'anthropic_key';
 type Msg = { me: boolean; text: string; err?: boolean };
 const EXAMPLES = ['Aletteki şu anki ayar ne anlama geliyor?', 'Rüzgâr 240/20, rota 180, TAS 110. Nasıl bulurum?', 'Yoğunluk irtifası neden önemli?'];
 const input = { backgroundColor: C.panel, color: C.text, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11, fontSize: 16 } as const;
@@ -20,17 +19,17 @@ export function Ask({ context, draft, clearDraft, bottom }: { context: string; d
   const hist = useRef<History>([]);
   const abort = useRef<AbortController | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
-  useEffect(() => { SecureStore.getItemAsync(KEY).then(setKey, () => setKey(null)); return () => abort.current?.abort(); }, []);
+  useEffect(() => { getKey().then(setKey, () => setKey(null)); return () => abort.current?.abort(); }, []);
 
   const saveKey = async () => {
     const k = keyIn.trim();
     if (!k.startsWith('sk-ant-')) return setKeyErr('Anahtar “sk-ant-” ile başlamalı.');
     try {
-      await SecureStore.setItemAsync(KEY, k, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
+      await storeKey(k);
     } catch { return setKeyErr('Anahtar bu cihaza kaydedilemedi.'); }
     setKey(k); setKeyIn(''); setKeyErr('');
   };
-  const dropKey = async () => { await SecureStore.deleteItemAsync(KEY).catch(() => {}); setKey(null); };
+  const dropKey = async () => { await removeKey().catch(() => {}); setKey(null); };
   const send = async (q: string) => {
     if (!q.trim() || busy || !key) return;
     const about = draft ? `\n[Ders] ${draft}` : '';
@@ -50,7 +49,7 @@ export function Ask({ context, draft, clearDraft, bottom }: { context: string; d
   if (!key) return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14 }}>
       <Text style={T.h2}>Claude’u bağla</Text>
-      <Text style={T.p}>Soru sorabilmek için kendi Anthropic API anahtarın gerekiyor. Anahtar yalnızca bu telefonun Anahtar Zinciri’nde saklanır ve doğrudan Anthropic’e gönderilir. Kullanım ücreti kendi hesabından düşer.</Text>
+      <Text style={T.p}>Soru sorabilmek için kendi Anthropic API anahtarın gerekiyor. {KEY_NOTE} Kullanım ücreti kendi hesabından düşer.</Text>
       <TextInput accessibilityLabel="API anahtarı" value={keyIn} onChangeText={setKeyIn} placeholder="sk-ant-…" placeholderTextColor={C.dim} secureTextEntry autoCapitalize="none" autoCorrect={false} style={input} />
       {!!keyErr && <Text style={{ color: C.bad, fontSize: 15 }}>{keyErr}</Text>}
       <Btn title="Kaydet" kind="main" disabled={!keyIn.trim()} onPress={saveKey} />

@@ -16,3 +16,5 @@ npx eas-cli build -p ios --auto-submit   # TestFlight
 ```
 
 Eğitim amaçlıdır; uçuş planlamasında onaylı kaynaklarla doğrula.
+
+Web sürümü her push’ta `.github/workflows/pages.yml` ile GitHub Pages’e yayımlanır.
