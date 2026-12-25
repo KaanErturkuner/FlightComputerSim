@@ -66,13 +66,11 @@ export async function ask(apiKey: string, history: History, text: string, onText
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, fetch: fetchImpl });
   const messages: History = [...history, { role: 'user', content: text }];
   const runner = client.beta.messages.toolRunner({
-    model: 'claude-opus-5-6',
+    model: 'claude-haiku-5-5',
     max_tokens: 16000,
     max_iterations: 8,
     output_config: { effort: 'medium' },
     cache_control: { type: 'ephemeral' },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
     system: SYSTEM,
     tools: TOOLS,
     messages,
