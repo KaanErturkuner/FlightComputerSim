@@ -30,6 +30,10 @@ jobs:
           BASE_URL: /${{ github.event.repository.name }}
       - uses: actions/upload-pages-artifact@v3
         with:
+          # Yeniden çalıştırmada aynı adlı iki paket çakışmasın
+          name: github-pages-${{ github.run_attempt }}
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
