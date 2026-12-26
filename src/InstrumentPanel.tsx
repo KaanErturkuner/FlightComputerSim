@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { FrontFace, SIDES, WindFace } from './Instruments';
 import type { InstState } from './lessons';
 import { daAtRotation, fmtHdg, hdg, mod, outerOver, readMark, type WindState } from './math';
@@ -17,21 +17,25 @@ export function describe(st: InstState, face: 'front' | 'wind') {
     (m ? ` · işaret ${Math.round(m.tas)} kt yayında, ${Math.abs(m.wca).toFixed(1)}° ${m.wca >= 0 ? 'sağda' : 'solda'}` : ' · işaret yok');
 }
 
-export function InstrumentPanel({ st, set, face, size, compact }: {
+export function InstrumentPanel({ st, set, face, size, compact, aside, top, bottom }: {
   st: InstState; set: (s: InstState) => void; face: 'front' | 'wind'; size: number; compact?: boolean;
+  /** Yatay tablet: alet solda, geri kalan her şey sağ sütunda */
+  aside?: boolean; top?: React.ReactNode; bottom?: React.ReactNode;
 }) {
   const [show, setShow] = useState(false);
   const [ws, setWs] = useState(20);
   const w = st.wind;
   const setW = (p: Partial<WindState>) => set({ ...st, wind: { ...w, ...p } });
   const lim = SIDES[w.side];
-  return (
-    <View style={{ gap: 10 }}>
+  const instrument = (
       <View style={{ alignItems: 'center' }}>
         {face === 'front'
           ? <FrontFace size={size} r={st.r} onChange={(r) => set({ ...st, r })} />
           : <WindFace size={size} w={w} onChange={(wind) => set({ ...st, wind })} />}
       </View>
+  );
+  const controls = (
+    <View style={{ gap: 10 }}>
       {face === 'front' ? (
         <View style={[T.row, { justifyContent: 'center' }]}>
           <Btn title="↺ ince" label="Saat yönünün tersine ince ayar" onPress={() => set({ ...st, r: mod(st.r - 0.25, 360) })} />
@@ -60,4 +64,14 @@ export function InstrumentPanel({ st, set, face, size, compact }: {
       {show && <Text style={[T.dim, { textAlign: 'center' }]}>{describe(st, face)}</Text>}
     </View>
   );
+  if (aside) return (
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 16 }}>
+      {instrument}
+      <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets style={{ flex: 1, alignSelf: 'stretch' }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 14, paddingVertical: 14, paddingRight: 8 }}>
+        {top}{controls}{bottom}
+      </ScrollView>
+    </View>
+  );
+  return <View style={{ gap: 12 }}>{top}{instrument}{controls}{bottom}</View>;
 }

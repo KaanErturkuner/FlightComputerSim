@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Linking, Platform, ScrollView, type ScrollViewIns
 import { type History, ask, errorText } from './claude';
 import { KEY_NOTE, getKey, removeKey, setKey as storeKey } from './keyStore';
 import { C } from './theme';
-import { Btn, T } from './ui';
+import { Btn, COLUMN, T } from './ui';
 
 type Msg = { me: boolean; text: string; err?: boolean };
 const EXAMPLES = ['Aletteki şu anki ayar ne anlama geliyor?', 'Rüzgâr 240/20, rota 180, TAS 110. Nasıl bulurum?', 'Yoğunluk irtifası neden önemli?'];
@@ -47,7 +47,7 @@ export function Ask({ context, draft, clearDraft, bottom }: { context: string; d
 
   if (key === undefined) return <View style={{ flex: 1 }} />;
   if (!key) return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 16, gap: 14 }]}>
       <Text style={T.h2}>Claude’u bağla</Text>
       <Text style={T.p}>Soru sorabilmek için kendi Anthropic API anahtarın gerekiyor. {KEY_NOTE} Kullanım ücreti kendi hesabından düşer.</Text>
       <TextInput accessibilityLabel="API anahtarı" value={keyIn} onChangeText={setKeyIn} placeholder="sk-ant-…" placeholderTextColor={C.dim} secureTextEntry autoCapitalize="none" autoCorrect={false} style={input} />
@@ -58,7 +58,7 @@ export function Ask({ context, draft, clearDraft, bottom }: { context: string; d
   );
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={-bottom}>
-      <ScrollView ref={scroll} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })} contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <ScrollView ref={scroll} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })} contentContainerStyle={[COLUMN, { padding: 16, gap: 12 }]}>
         {!msgs.length && <>
           <Text style={T.p}>Aletin şu anki ayarını görüyorum. Bir şey sor ya da örneklerden birini seç.</Text>
           {EXAMPLES.map((e) => <Btn key={e} title={e} onPress={() => send(e)} style={{ paddingVertical: 10 }} />)}
@@ -76,7 +76,7 @@ export function Ask({ context, draft, clearDraft, bottom }: { context: string; d
           </View>
         )}
       </ScrollView>
-      <View style={{ padding: 12, gap: 8, borderTopWidth: 1, borderColor: C.line }}>
+      <View style={[COLUMN, { padding: 12, gap: 8, borderTopWidth: 1, borderColor: C.line }]}>
         {!!draft && <View style={T.row}>
           <Text style={[T.dim, { flex: 1 }]} numberOfLines={2}>{draft}</Text>
           <Btn title="Kaldır" onPress={clearDraft} />

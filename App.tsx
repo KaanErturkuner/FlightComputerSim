@@ -21,7 +21,7 @@ const STORE = 'progress.v1';
 function Main() {
   const inset = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
-  const width = Math.min(W, 700);
+  const aside = W >= 900 && W > H; // yatay tablet / bilgisayar
   const [tab, setTab] = useState<Tab>('inst');
   const [face, setFace] = useState<'front' | 'wind'>('front');
   const [st, setSt] = useState<InstState>(START);
@@ -36,23 +36,23 @@ function Main() {
     AsyncStorage.setItem(STORE, JSON.stringify(n)).catch(() => {});
     return n;
   });
-  const size = Math.min(width - 12, H - inset.top - inset.bottom - 330);
+  const free = H - inset.top - inset.bottom - 56;
+  const size = aside ? Math.min(free - 16, W - 400) : Math.min(W - 12, free - 330);
+  const lessonSize = aside ? Math.min(free - 70, W - 460) : Math.min(W - 24, Math.max(340, free * 0.6));
+  const faces = <Segment items={[['front', 'Hesap yüzü'], ['wind', 'Rüzgâr yüzü']]} value={face} onChange={setFace} />;
   // Sekmeler açık kalır: girilen değerler ve sohbet kaybolmaz
   const pane = (k: Tab, el: React.ReactNode) => <View key={k} style={{ flex: 1, display: tab === k ? 'flex' : 'none' }}>{el}</View>;
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: inset.top, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: inset.top }}>
       <StatusBar style="light" />
-      <View style={{ flex: 1, width }}>
-        <Text accessibilityRole="header" style={[T.h1, { paddingHorizontal: 16, paddingVertical: 8 }]}>{TABS.find((t) => t[0] === tab)![1]}</Text>
+      <View style={{ flex: 1 }}>
+        {!(aside && tab === 'inst') && <Text accessibilityRole="header" style={[T.h1, { paddingHorizontal: 16, paddingVertical: 8 }]}>{TABS.find((t) => t[0] === tab)![1]}</Text>}
         {pane('inst',
-          <View style={{ paddingHorizontal: 6, gap: 10 }}>
-            <View style={{ paddingHorizontal: 10 }}>
-              <Segment items={[['front', 'Hesap yüzü'], ['wind', 'Rüzgâr yüzü']]} value={face} onChange={setFace} />
-            </View>
-            <InstrumentPanel st={st} set={setSt} face={face} size={size} />
+          <View style={{ flex: 1, paddingHorizontal: 6 }}>
+            <InstrumentPanel st={st} set={setSt} face={face} size={size} aside={aside} top={aside ? faces : <View style={{ paddingHorizontal: 10 }}>{faces}</View>} />
           </View>)}
         {pane('calc', <Calc />)}
-        {pane('learn', <Learn progress={progress} onResult={onResult} width={width} reset={home} onAsk={(c) => { setDraft(c); setTab('ask'); }} />)}
+        {pane('learn', <Learn progress={progress} onResult={onResult} size={lessonSize} aside={aside} reset={home} onAsk={(c) => { setDraft(c); setTab('ask'); }} />)}
         {pane('ask', <Ask context={`Ön yüz: ${describe(st, 'front')}. Rüzgâr yüzü: ${describe(st, 'wind')}`} draft={draft} clearDraft={() => setDraft('')} bottom={inset.bottom + 56} />)}
       </View>
       <View style={{ flexDirection: 'row', alignSelf: 'stretch', backgroundColor: C.panel, paddingBottom: inset.bottom }}>

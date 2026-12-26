@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import {
   type Chain, UNITS, cToF, casFromTas, densityAltitude, fToC, findWind, fmtHdg, pressureAltitude, solveChain,
   tasFromCas, trueAltitude, windComponents, windTriangle,
@@ -12,9 +12,11 @@ const n = (x: number, d = 0) => x.toFixed(d).replace('.', ',');
 const lr = (x: number) => (Math.abs(x) < 0.05 ? '0°' : `${n(Math.abs(x), 1).replace(',0', '')}° ${x > 0 ? 'R' : 'L'}`);
 const ew = (x: number) => (Math.abs(x) < 0.05 ? '0°' : `${n(Math.abs(x), 1).replace(',0', '')}° ${x > 0 ? 'E' : 'W'}`);
 
+// Yalnız yan yana dizilişte esner; telefonda dikey yığında yüksekliği bozmasın
+const useCard = () => (useWindowDimensions().width >= 744 ? { flexGrow: 1, flexShrink: 1, flexBasis: 330, maxWidth: 820 } : null);
 function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <View style={{ backgroundColor: C.panel, borderRadius: 14, padding: 16, gap: 4 }}>
+    <View style={{ backgroundColor: C.panel, borderRadius: 14, padding: 16, gap: 4, ...useCard() }}>
       <Text style={T.h2}>{title}</Text>
       {note && <Text style={T.dim}>{note}</Text>}
       {children}
@@ -219,12 +221,13 @@ function UnitCard() {
 type Tab = 'hdg' | 'wind' | 'nav' | 'air' | 'unit';
 export function Calc() {
   const [tab, setTab] = useState<Tab>('hdg');
+  const cols = useWindowDimensions().width >= 744; // tablette kartlar yan yana
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10, width: '100%', maxWidth: 852, alignSelf: 'center' }}>
         <Segment<Tab> items={[['hdg', 'Baş'], ['wind', 'Rüzgâr'], ['nav', 'Seyir'], ['air', 'Hava'], ['unit', 'Birim']]} value={tab} onChange={setTab} />
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 14 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={[{ padding: 16, paddingTop: 4, gap: 14 }, cols && { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'center' }]}>
         {tab === 'hdg' && <>
           <ChainCard title="C D M V T" note="Bildiklerini gir (örneğin C, D, V ya da T, V, D); kalanlar iki yönde de hesaplanır. E doğu, W batı."
             names={['C  Pusula (compass)', 'D  Deviasyon', 'M  Manyetik', 'V  Varyasyon', 'T  Gerçek (true)']} signs={['E', 'W']} />

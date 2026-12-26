@@ -4,20 +4,20 @@ import { InstrumentPanel } from './InstrumentPanel';
 import { type InstState, LESSONS, type Lesson, type Progress, START, dueIn, fmtAnswer, isRight } from './lessons';
 import { hdg, norm180 } from './math';
 import { C } from './theme';
-import { Btn, Field, Segment, T, parse } from './ui';
+import { Btn, COLUMN, Field, Segment, T, parse } from './ui';
 
 const box = { backgroundColor: C.panel, borderRadius: 14, padding: 16, gap: 10 } as const;
 
-export function Learn({ progress, onResult, width, onAsk, reset }: {
-  progress: Progress; onResult: (id: string, ok: boolean) => void; width: number; onAsk: (ctx: string) => void; reset: number;
+export function Learn({ progress, onResult, size, aside, onAsk, reset }: {
+  progress: Progress; onResult: (id: string, ok: boolean) => void; size: number; aside: boolean; onAsk: (ctx: string) => void; reset: number;
 }) {
   const [open, setOpen] = useState<Lesson | null>(null);
   useEffect(() => setOpen(null), [reset]);
-  if (open) return <Player key={open.id} lesson={open} onBack={() => setOpen(null)} onResult={onResult} width={width} onAsk={onAsk} />;
+  if (open) return <Player key={open.id} lesson={open} onBack={() => setOpen(null)} onResult={onResult} size={size} aside={aside} onAsk={onAsk} />;
   const due = LESSONS.filter((l) => progress[l.id] && dueIn(progress[l.id]) <= 0);
   const next = due[0] ?? LESSONS.find((l) => !progress[l.id]) ?? null;
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 14 }}>
+    <ScrollView contentContainerStyle={[COLUMN, { padding: 16, paddingTop: 4, gap: 14 }]}>
       <View style={box}>
         <Text style={T.h2}>{due.length ? `${due.length} konunun tekrar zamanı geldi` : next ? 'Sıradaki ders' : 'Bugünlük tekrarın yok'}</Text>
         <Text style={T.dim}>
@@ -45,8 +45,8 @@ export function Learn({ progress, onResult, width, onAsk, reset }: {
   );
 }
 
-function Player({ lesson, onBack, onResult, width, onAsk }: {
-  lesson: Lesson; onBack: () => void; onResult: (id: string, ok: boolean) => void; width: number; onAsk: (ctx: string) => void;
+function Player({ lesson, onBack, onResult, size, aside, onAsk }: {
+  lesson: Lesson; onBack: () => void; onResult: (id: string, ok: boolean) => void; size: number; aside: boolean; onAsk: (ctx: string) => void;
 }) {
   const [mode, setMode] = useState<'guide' | 'solo'>('guide');
   const [prob, setProb] = useState(() => lesson.make());
@@ -87,8 +87,8 @@ function Player({ lesson, onBack, onResult, width, onAsk }: {
     onResult(lesson.id, res.every(Boolean));
   };
   const guiding = mode === 'guide' && i < prob.steps.length;
-  return (
-    <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 12, paddingTop: 0, gap: 12 }}>
+  const top = (
+    <>
       <View style={T.row}>
         <Btn title="‹ Dersler" onPress={onBack} />
         <Text style={[T.h2, { flex: 1 }]} numberOfLines={2}>{lesson.title}</Text>
@@ -109,7 +109,10 @@ function Player({ lesson, onBack, onResult, width, onAsk }: {
           </>
         )}
       </View>
-      {lesson.face !== 'none' && <InstrumentPanel st={st} set={setSt} face={lesson.face} size={width - 24} compact />}
+    </>
+  );
+  const bottom = (
+    <>
       {!guiding && (
         <View style={box}>
           {prob.asks.map((a, k) => (
@@ -132,6 +135,14 @@ function Player({ lesson, onBack, onResult, width, onAsk }: {
         </View>
       )}
       <Btn title="Bunu Claude’a sor" onPress={() => onAsk(`Ders: ${lesson.title}. Soru: ${prob.text}${done ? ` Benim cevabım: ${ans.join(', ')}. Doğrusu: ${prob.why}` : ''}`)} />
+    </>
+  );
+  const body = lesson.face === 'none' ? <>{top}{bottom}</>
+    : <InstrumentPanel st={st} set={setSt} face={lesson.face} size={size} compact aside={aside} top={top} bottom={bottom} />;
+  if (aside && lesson.face !== 'none') return body;
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[lesson.face === 'none' && COLUMN, { padding: 12, paddingTop: 0, gap: 12 }]}>
+      {body}
     </ScrollView>
   );
 }

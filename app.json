@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": true,
+      "infoPlist": { "UISupportedInterfaceOrientations~ipad": ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"] },
       "bundleIdentifier": "com.kaanerturkuner.flightcomputer",
       "config": {
         "usesNonExemptEncryption": false

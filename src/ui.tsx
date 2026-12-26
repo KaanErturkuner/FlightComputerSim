@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
 import { C } from './theme';
 
+/** Metin ağırlıklı ekranlar tablette okunur genişlikte ortalanır */
+export const COLUMN = { width: '100%', maxWidth: 820, alignSelf: 'center' } as const;
 export const T = StyleSheet.create({
   h1: { color: C.text, fontSize: 28, fontWeight: '700' },
   h2: { color: C.text, fontSize: 18, fontWeight: '700' },
